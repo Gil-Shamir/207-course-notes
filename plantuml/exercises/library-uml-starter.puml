@@ -23,23 +23,61 @@ hide empty members
 abstract class Item {
   - title : String
   - catalogueNumber : String
+  - onLoan : boolean
   + getTitle() : String
   + getCatalogueNumber() : String
+  + isOnLoan() : boolean
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+interface Borrowable {
+  + borrow() : void
+  + getLoanPeriodWeeks() : int
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+abstract class BorrowableItem {
+  # loanPeriodWeeks : int
+  + BorrowableItem(loanPeriodWeeks : int)
+  + borrow() : void
+  + getLoanPeriodWeeks() : int
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  + Book()
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  + DVD()
+}
 
-' TODO: add the arrows between all of your types.
+note right of Book
+  Loan period: 3 weeks.
+end note
+
+note right of DVD
+  Loan period: 1 week.
+end note
+
+class ReferenceOnlyItem
+
+class Member {
+  - memberNumber : String
+  + logIn() : void
+  + placeHold(item : Item) : Hold
+}
+
+class Librarian {
+  + addItem(item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Hold
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceOnlyItem
+Borrowable <|.. BorrowableItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+Member "1" -- "0..*" Hold : places
+Item "1" -- "0..*" Hold : held for
 
 @enduml
